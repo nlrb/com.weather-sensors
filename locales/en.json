@@ -5,6 +5,7 @@
 			"title": "Protocol selection",
 			"description": "Select the wireless weather sensor protocols that Homey needs to receive. It is advised for best performance of Homey to only select the protocols that are really needed.",
 			"header": "Protocols",
+			"partial": "partially enabled",
 			"submit": "Save settings",
 			"success": "Settings have been saved."
 		},

@@ -11,6 +11,9 @@ Currently the following protocols are supported on 433 MHz.
 * Oregon Scientific: version 2 and 3 of the protocol are supported
 * UPM/Esic: only tested with WT440H
 * Ambient Weather: only tested with OneConcept 10029372 by ElectronicStar
+* TFA 30.3250: temperature and channel
+
+The TFA 30.3250 decoder reports temperature and inferred channels 1–3. The checksum is unknown, so matching repeated frames are required and similar signals may be detected incorrectly. Battery status is not reported. The provisional sensor ID includes the channel and can change, creating multiple sensor entries. The **TFA** settings switch controls both TFA receivers; if only one is enabled, it is shown as partially enabled until the switch is changed.
 
 These types of devices are supported:
 
@@ -53,6 +56,8 @@ On the application settings page a number of selections can be made.
 
 #### Protocols
 The first setting determines which protocols need to be enabled. By default they are all enabled, but when some are not needed they can be disabled by the user. Hover over the information button next to the protocol to get some more information on it.
+
+The TFA row combines hits from both receivers; its success rate uses their combined valid and total frame counts.
 
 ![](http://homey.ramonbaas.nl/weather/settings_protocols.png)
 

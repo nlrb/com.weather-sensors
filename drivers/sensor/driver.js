@@ -59,6 +59,7 @@ class SensorHelper extends Events {
 		this.driver.homey.setInterval(this.healthCheck.bind(this), 1000)
 
 		this.signals = {}
+		this.tfaDecoders = {}
 		this.protocols = {}
 
 		// Read app settings for protocol selection
@@ -142,7 +143,7 @@ class SensorHelper extends Events {
 				let when = result.lastupdate.toLocaleString(this.driver.homey.i18n.getLanguage(), { timeZone: tz });
 				let whenUTC = result.lastupdate; // UTC
 				let pid = result.pid || result.protocol;
-				let did = pid + ':' + result.id + ':' + (result.channel || 0);
+				let did = pid + ':' + result.id + ':' + (pid === 'tfa3250' ? 0 : (result.channel || 0));
 				if (this.Sensors.get(did) === undefined) {
 					this.Sensors.set(did, { raw: { data: {} } });
 					signal.debug('Found a new sensor. Total found is now', this.Sensors.size);
@@ -165,7 +166,7 @@ class SensorHelper extends Events {
 						}
 					}
 				}
-				this.emit('update:' + did, when, whenUTC);
+				this.emit('update:' + did, when, whenUTC, result.channel);
 
 				// Determine the sensor type based on its values
 				newvalue.type = this._determineType(newvalue.data);
@@ -210,13 +211,15 @@ class SensorHelper extends Events {
 		this.driver.log('registerSignals');
 		for (let s in protocols) {
 			this.driver.log('protocol', s, setting[s])
-			let signal = new protocols[s];
+			let isTfa = s === 'tfa' || s === 'tfa3250';
+			let signal = (isTfa && this.tfaDecoders[s]) || new protocols[s];
 			this.protocols[s] = { id: s, name: signal.getName(), hint: signal.getHint(this.locale) };
 			if (setting && setting[s]) {
 				if (setting[s].watching && this.signals[s] === undefined) {
 					// Register signal defitinion with Homey
 					let gs = signal.getSignal();
 					this.driver.log('Registering signal', gs.def);
+					if (isTfa) this.tfaDecoders[s] = signal;
 					this.signals[s] = this.driver.homey.rf.getSignal433(gs.def);
 					this.signals[s].enableRX().then(() => {
 						utils.debug('Signal', s, 'registered.');
@@ -224,12 +227,15 @@ class SensorHelper extends Events {
 						this.signals[s].on('payload', (payload, first) => {
 							signal.debug('Received payload for', signal.getName());
 							signal.debug(payload.length, payload);
-							if (signal.parser(payload)) {
-								if (typeof this.update === 'function') {
+							let parsed = signal.parser(payload);
+							if (typeof this.update === 'function') {
+								if (parsed) {
 									this.update(signal);
+								}
+								if (parsed || isTfa) {
 									let stats = signal.getStatistics();
 									// Only send needed statistics
-									this.driver.homey.api.realtime('stats_update', { protocol: s, stats: { total: stats.total, ok: stats.ok } });
+									this.driver.homey.api.realtime('stats_update', { protocol: s, stats: { total: stats.total, ok: stats.ok, okCount: stats.okCount } });
 								}
 							}
 						})
@@ -238,6 +244,7 @@ class SensorHelper extends Events {
 					// Un-register signal with Homey
 					this.signals[s].disableRX();
 					delete this.signals[s];
+					if (isTfa) delete this.tfaDecoders[s];
 					utils.debug('Signal', s, 'unregistered.');
 				}
 			}
