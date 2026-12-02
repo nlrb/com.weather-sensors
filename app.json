@@ -1345,6 +1345,16 @@
 				"minimalLength": 16,
 				"maximalLength": 32
 			},
+			"TFA3250": {
+				"sof": [ 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000 ],
+				"words": [
+					[ 250, 500 ],
+					[ 500, 250 ]
+				],
+				"sensitivity": 0.2,
+				"minimalLength": 32,
+				"maximalLength": 33
+			},
 			"TFA": {
 				"sof": [
 					500,

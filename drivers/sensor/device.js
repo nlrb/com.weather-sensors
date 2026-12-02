@@ -38,7 +38,7 @@ class SensorDevice extends Homey.Device {
       this.sensorHelper.addListener('value:' + this.id, (cap, value) => {
         this.updateValue(cap, value)
       })
-      this.sensorHelper.addListener('update:' + this.id, async (when, whenUTC) => {
+      this.sensorHelper.addListener('update:' + this.id, async (when, whenUTC, channel) => {
         // Send notification that the device is available again (when applicable)
         if (this.getAvailable() === false && (this.sensorHelper.getActivityNotifications() & ACTIVE)) {
           this.homey.notifications.createNotification({
@@ -49,7 +49,11 @@ class SensorDevice extends Homey.Device {
         await this.setAvailable()
           .catch(err => this.error('Error marking', this.id, 'as available', err.message))
         // Update the date/time that the value was last read in the device settings & store
-        await this.setSettings({ update: when })
+        let settings = { update: when };
+        if (this.id.startsWith('tfa3250:') && channel && this.getSetting('channel') !== String(channel)) {
+          settings.channel = String(channel);
+        }
+        await this.setSettings(settings)
           .catch(err => this.error('Error updating settings for', this.id, '-', err.message))
         await this.setStoreValue('update', whenUTC)
           .catch(err => this.error('Error updating store for', this.id, '-', err.message))

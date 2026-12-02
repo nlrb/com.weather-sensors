@@ -54,15 +54,18 @@
 							<legend>433 MHz</legend>
 							<table class="table">
 							<th>Protocol</th><th>Hits</th><th>Ok</th>
-								<tr ng-repeat="item in app.protocols | orderBy: 'id'">
+								<tr ng-repeat="item in app.protocols | orderBy: 'id'" ng-if="item.id !== 'tfa3250'">
 									<td class="oneline">
-										<input type="checkbox" value="{{item.id}}" ng-model="item.watching"><label>{{item.name}}</label>
-										<div class="hint ng-scope" ng-if="item.hint" ng-include="'hintTmpl'" ng-init="hint = item.hint">
+										<input ng-if="item.id !== 'tfa'" type="checkbox" value="{{item.id}}" ng-model="item.watching"><label ng-if="item.id !== 'tfa'">{{item.name}}</label>
+										<input ng-if="item.id === 'tfa'" id="tfa-protocol" type="checkbox" ng-model="tfaSelection.watching" ng-change="setTfaWatching()" tfa-indeterminate="tfaSelection.mixed" ng-attr-aria-checked="{{tfaSelection.mixed ? 'mixed' : tfaSelection.watching}}">
+										<label ng-if="item.id === 'tfa'" for="tfa-protocol">TFA</label>
+										<span ng-if="item.id === 'tfa' && tfaSelection.mixed"> ({{__('settings.protocols.partial')}})</span>
+										<div class="hint ng-scope" ng-if="item.hint" ng-include="'hintTmpl'" ng-init="hint = item.id === 'tfa' && app.protocols.tfa3250.hint ? item.hint + ' / ' + app.protocols.tfa3250.hint : item.hint">
 											<i class="hint-icon fa fa-info-circle ng-scope"></i>
 										</div>
 									</td>
-									<td align="right">{{item.stats.total}}</td>
-									<td align="right">{{item.stats.ok}}</td>
+									<td align="right">{{item.id === 'tfa' ? tfaStats.total : item.stats.total}}</td>
+									<td align="right">{{item.id === 'tfa' ? tfaStats.ok : item.stats.ok}}</td>
 								</tr>
 							</table>
 						</fieldset>
@@ -137,6 +140,13 @@
 		</div>
 		<script>
 			angular.module('WeatherSettings', [])
+			.directive('tfaIndeterminate', function() {
+				return function(scope, element, attributes) {
+					scope.$watch(attributes.tfaIndeterminate, function(value) {
+						element.prop('indeterminate', Boolean(value));
+					});
+				};
+			})
 			.controller('SettingsCtrl', ['$scope', '$timeout', function($scope, $timeout) {
 				var Homey
 				$scope.sensors = {};
@@ -167,6 +177,35 @@
 					inactive: $scope.inactiveOptions[4],
 					notify: $scope.notifyOptions[0]
 				};
+				$scope.tfaSelection = { watching: false, mixed: false };
+				$scope.tfaStats = null;
+				$scope.updateTfaStats = function() {
+					let stats = ['tfa', 'tfa3250'].map(function(id) {
+						return $scope.app.protocols[id] && $scope.app.protocols[id].stats;
+					}).filter(Boolean);
+					if (stats.length === 0) {
+						$scope.tfaStats = null;
+						return;
+					}
+					if (stats.some(function(value) {
+						return typeof value.total !== 'number' || typeof value.okCount !== 'number';
+					})) {
+						console.error('Incomplete TFA receiver statistics');
+						$scope.tfaStats = null;
+						return;
+					}
+					let total = stats.reduce((sum, value) => sum + value.total, 0);
+					let okCount = stats.reduce((sum, value) => sum + value.okCount, 0);
+					$scope.tfaStats = { total: total, ok: (total ? (100 * okCount / total).toFixed() : '0') + '%' };
+				};
+				$scope.setTfaWatching = function() {
+					['tfa', 'tfa3250'].forEach(function(id) {
+						if ($scope.app.protocols[id]) {
+							$scope.app.protocols[id].watching = $scope.tfaSelection.watching;
+						}
+					});
+					$scope.tfaSelection.mixed = false;
+				};
 
 				$scope.$on('ready', function($e, Homey_) {
 					Homey = Homey_;
@@ -174,8 +213,11 @@
 
 					// Update the list when new protocol statistics are available
 					Homey.on('stats_update', function(value) {
-						if (value && value.protocol) {
+						if (value && value.protocol && $scope.app.protocols[value.protocol]) {
 							$scope.app.protocols[value.protocol].stats = value.stats;
+							if (value.protocol === 'tfa' || value.protocol === 'tfa3250') {
+								$scope.updateTfaStats();
+							}
 							$scope.$apply();
 						}
 					});
@@ -205,6 +247,12 @@
 										}
 									}
 								}
+								let tfa = $scope.app.protocols.tfa;
+								let tfa3250 = $scope.app.protocols.tfa3250;
+								if (tfa && tfa3250) {
+									$scope.tfaSelection.watching = !!tfa.watching && !!tfa3250.watching;
+									$scope.tfaSelection.mixed = !!tfa.watching !== !!tfa3250.watching;
+								}
 								$scope.$apply();
 								// Show statistics for active protocols
 								Homey.api('GET', '/getStatistics/', {}, (err, stats) => {
@@ -216,6 +264,7 @@
 												$scope.app.protocols[s].stats = stats[s].stats;
 											}
 										}
+										$scope.updateTfaStats();
 										$scope.$apply();
 									}
 								});

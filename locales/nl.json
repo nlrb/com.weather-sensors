@@ -5,6 +5,7 @@
 			"title": "Applicatie instellingen",
 			"description": "Selecteer de draadloze weersensor protocollen die Homey moet ontvangen. Het wordt aanbevolen om alleen de protocollen te selecteren die echt nodig zijn voor de beste prestaties van Homey.",
 			"header": "Protocollen",
+			"partial": "gedeeltelijk ingeschakeld",
 			"submit": "Instellingen opslaan",
 			"success": "Instellingen zijn opgeslagen."
 		},
