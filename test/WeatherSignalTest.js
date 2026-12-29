@@ -184,7 +184,7 @@ var testSignals = [
   {
     id: 'Bresser 7009995 #1',
     data: [
-      1,0,1,1,0,1,0,1,
+      2,0,1,1,0,1,0,1,
       1,0,1,0,0,1,1,1,
       1,0,1,0,0,0,1,0,
       0,0,1,1,0,1,0,1,
@@ -196,7 +196,8 @@ var testSignals = [
     ],
     protocol: "Bresser",
     result: {
-      id: '9995',
+      id: '122',
+      name: '7009995',
       channel: 2,
       data: {
         temperature: 23.5,
@@ -208,7 +209,7 @@ var testSignals = [
   {
     id: 'Bresser 7009995 #2',
     data: [
-      1,1,1,0,0,1,0,0,
+      2,1,1,0,0,1,0,0,
       1,0,0,1,1,1,0,1,
       1,0,1,1,0,0,0,0,
       0,0,0,0,0,0,1,1,
@@ -220,7 +221,8 @@ var testSignals = [
     ],
     protocol: "Bresser",
     result: {
-      id: '9995',
+      id: '91',
+      name: '7009995',
       channel: 1,
       data: {
         temperature: -0.3,
@@ -232,7 +234,7 @@ var testSignals = [
   {
     id: 'Bresser 7009995 #3',
     data: [
-      1,1,0,1,0,1,0,0,
+      2,1,0,1,0,1,0,0,
       1,1,0,1,0,1,1,1,
       1,1,1,0,0,0,1,0,
       0,1,0,0,0,0,0,1,
@@ -244,12 +246,117 @@ var testSignals = [
     ],
     protocol: "Bresser",
     result: {
-      id: '9995',
+      id: '126',
+      name: '7009995',
       channel: 1,
       data: {
         temperature: 24.1,
         humidity: 54,
         lowbattery: true
+      }
+    }
+  },
+  {
+    id: 'Bresser 7009995 #4',
+    data: [
+      0,0,
+      3,0,0,0,1,0,0,1,
+      1,0,0,1,0,0,1,0,
+      0,0,0,0,0,0,0,0,
+      0,1,1,0,0,0,1,1,
+      0,1,1,1,0,1,1,0,
+      0,1,1,0,1,1,0,1,
+      1,1,1,1,1,1,1,1,
+      1,0,0,1,1,1,0,0,
+      1,0,1,0,1,0,0,0
+    ],
+    protocol: "Bresser",
+    result: {
+      id: '32',
+      name: '7009995',
+      channel: 1,
+      data: {
+        temperature: 6.3,
+        humidity: 89,
+        lowbattery: false
+      }
+    }
+  },
+  {
+    id: 'Bresser 7009995 startup flag',
+    data: [
+      0,
+      2,0,1,1,0,1,0,1,
+      1,0,1,0,0,1,1,0,
+      0,0,1,0,1,0,0,1,
+      0,0,1,0,0,0,1,1,
+      1,1,0,0,1,0,1,0,
+      0,1,0,1,1,0,0,1,
+      1,1,0,1,0,1,1,0,
+      1,1,0,1,1,1,0,0,
+      0,1,1,1,0,0,1,1
+    ],
+    protocol: "Bresser",
+    result: {
+      id: '98',
+      name: '7009995',
+      channel: 2,
+      data: {
+        temperature: 12.3,
+        humidity: 35,
+        lowbattery: false
+      }
+    }
+  },
+  {
+    id: 'Bresser 7009995 temperature above 40 C',
+    data: [
+      0,
+      2,1,0,0,1,0,0,1,
+      1,0,1,0,0,1,1,1,
+      1,0,0,1,0,1,0,0,
+      0,0,0,1,0,1,0,1,
+      1,0,1,1,0,1,1,0,
+      0,1,0,1,1,0,0,0,
+      0,1,1,0,1,0,1,1,
+      1,1,1,0,1,0,1,0,
+      1,1,1,0,1,0,1,0
+    ],
+    protocol: "Bresser",
+    result: {
+      id: '121',
+      name: '7009995',
+      channel: 2,
+      data: {
+        temperature: 41.5,
+        humidity: 49,
+        lowbattery: false
+      }
+    }
+  },
+  {
+    id: 'Bresser 7009995 markers in prefix',
+    data: [
+      2,2,0,2,0,0,2,0,2,0,0,2,2,0,0,0,0,
+      2,1,0,0,0,0,0,0,
+      1,0,1,1,0,1,1,0,
+      1,1,0,1,0,0,1,0,
+      0,0,0,1,0,1,1,0,
+      1,0,1,1,1,1,1,1,
+      0,1,0,0,1,0,0,1,
+      0,0,1,0,1,1,0,1,
+      1,1,1,0,1,0,0,1,
+      0,1,0,0,1,1,0,0
+    ],
+    protocol: "Bresser",
+    result: {
+      id: '109',
+      name: '7009995',
+      channel: 3,
+      data: {
+        temperature: 21.6,
+        humidity: 40,
+        lowbattery: false
       }
     }
   },

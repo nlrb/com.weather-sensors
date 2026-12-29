@@ -295,6 +295,7 @@ class SensorHelper extends Events {
 	// getSensors: return a list of sensors of type <x>
 	getSensors(type, protocol) {
 		var list = [];
+		let usedIds;
 		for (let i of this.Sensors.keys()) {
 			if (protocol === undefined || protocol === i.split(':')[0]) {
 				let val = this.Sensors.get(i);
@@ -320,6 +321,21 @@ class SensorHelper extends Events {
 							update: val.display.update
 						}
 					}
+					const signal = utils.WeatherSignal.get(val.raw.protocol);
+					if (signal && typeof signal.getNewDeviceId === 'function') {
+						if (this.Devices.has(i)) continue;
+						device.name = `${val.display.protocol}: ${type} CH${val.display.channel} ${val.raw.id}`;
+
+						// Only Pair allocates a permanent ID. Repair selects the radio address.
+						if (protocol === undefined) {
+							if (!usedIds) {
+								usedIds = new Set(Array.from(this.Devices.values(), d => d.getData().id));
+							}
+							device.data.id = signal.getNewDeviceId(usedIds);
+							usedIds.add(device.data.id);
+							device.store = { repairId: i };
+						}
+					}
 					list.push(device);
 				}
 			}
@@ -335,9 +351,7 @@ class SensorHelper extends Events {
 		this.removeAllListeners('value:' + id);
     this.removeAllListeners('update:' + id);
     this.Devices.delete(id);
-    let sensor = this.Sensors.get(id);
-    sensor.display.paired = false;
-    this.Sensors.set(id, sensor);
+    this.Sensors.delete(id);
 	}
 
 }
@@ -379,14 +393,30 @@ class SensorDriver extends Homey.Driver {
 		session.setHandler('repair_device', async (data) => {
 			this.log('repair_device', data);
 			let newId = data.id;
-			// Remove device with current ID
-			this.helper.removeSensor(data.id);
-			// Update the device settings with the new ID
-			await device.setSettings({ id: newId.split(':')[1] });
+			const sensor = this.helper.Sensors.get(newId);
+			if (!sensor) {
+				throw new Error('Sensor no longer available');
+			}
+
+			// Update the device settings with the new ID, channel and type
+			await device.setSettings({
+				id: sensor.raw.id,
+				channel: sensor.display.channel || 0,
+				type: sensor.raw.name || sensor.display.type
+			});
 			// Set an override iD in the device store
 			await device.setStoreValue('repairId', newId);
+
+			// Remove device with current ID
+			this.helper.removeSensor(id);
 			// Initialize device with new ID
 			device.onInit();
+
+			const current = this.helper.Sensors.get(newId);
+			if (current) {
+				current.display.paired = true;
+				current.display.name = device.getName();
+			}
 	    // Close the repair session
 			await session.done();
 			this.log('Repair completed for', newId);
