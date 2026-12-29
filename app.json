@@ -1026,26 +1026,17 @@
 				"maximalLength": 40
 			},
 			"Bresser": {
-				"sof": [
-					1950,
-					1950,
-					1950,
-					3900
-				],
+				"sof": [],
 				"eof": [],
 				"words": [
-					[
-						1950,
-						1950
-					],
-					[
-						1950,
-						3900
-					]
+					[1950, 1950],
+					[1950, 3900],
+					[3900, 3900],
+					[3900, 5850]
 				],
-			"sensitivity": 0.35,
-			"minimalLength": 72,
-			"maximalLength": 72
+				"sensitivity": 0.10,
+				"minimalLength": 72,
+				"maximalLength": 100
 			},
 			"Cresta": {
 				"sof": [
