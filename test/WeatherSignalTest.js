@@ -196,7 +196,8 @@ var testSignals = [
     ],
     protocol: "Bresser",
     result: {
-      id: '9995',
+      id: '122',
+      name: '7009995',
       channel: 2,
       data: {
         temperature: 23.5,
@@ -220,7 +221,8 @@ var testSignals = [
     ],
     protocol: "Bresser",
     result: {
-      id: '9995',
+      id: '91',
+      name: '7009995',
       channel: 1,
       data: {
         temperature: -0.3,
@@ -244,7 +246,8 @@ var testSignals = [
     ],
     protocol: "Bresser",
     result: {
-      id: '9995',
+      id: '126',
+      name: '7009995',
       channel: 1,
       data: {
         temperature: 24.1,
@@ -269,7 +272,8 @@ var testSignals = [
     ],
     protocol: "Bresser",
     result: {
-      id: '9995',
+      id: '32',
+      name: '7009995',
       channel: 1,
       data: {
         temperature: 6.3,
@@ -294,7 +298,8 @@ var testSignals = [
     ],
     protocol: "Bresser",
     result: {
-      id: '9995',
+      id: '98',
+      name: '7009995',
       channel: 2,
       data: {
         temperature: 12.3,
@@ -319,7 +324,8 @@ var testSignals = [
     ],
     protocol: "Bresser",
     result: {
-      id: '9995',
+      id: '121',
+      name: '7009995',
       channel: 2,
       data: {
         temperature: 41.5,
@@ -344,7 +350,8 @@ var testSignals = [
     ],
     protocol: "Bresser",
     result: {
-      id: '9995',
+      id: '109',
+      name: '7009995',
       channel: 3,
       data: {
         temperature: 21.6,
